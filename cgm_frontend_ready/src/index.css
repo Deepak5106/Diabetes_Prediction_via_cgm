@@ -1,0 +1,64 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom utilities for futuristic look */
+:root {
+  --bg: #f7f8fb;
+  --card: #ffffff;
+  --muted: #6b7280;
+  --glass-border: rgba(255,255,255,0.6);
+}
+
+/* Dark theme overrides */
+.dark {
+  --bg: #0b1020;
+  --card: #0f1724;
+  --muted: #9ca3af;
+  --glass-border: rgba(255,255,255,0.04);
+}
+
+/* body */
+body {
+  background: linear-gradient(180deg,var(--bg), rgba(235,240,255,0.04));
+}
+
+/* Neon accent headings */
+.neon-title {
+  background: linear-gradient(90deg,#7dd3fc,#60a5fa,#a78bfa);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Glass card */
+.glass-card {
+  background: linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0.35));
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255,255,255,0.6);
+}
+
+.dark .glass-card {
+  background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+  border: 1px solid rgba(255,255,255,0.03);
+}
+
+/* subtle input glow */
+.input-futuristic:focus {
+  box-shadow: 0 6px 28px rgba(99,102,241,0.12);
+  outline: none;
+  border-color: #6f5cff;
+}
+
+/* animated gradient button */
+.btn-gradient {
+  background: linear-gradient(90deg,#5b8cff,#7dd3fc,#39ffb0);
+  background-size: 200% 200%;
+  animation: gradientShift 4s ease infinite;
+  color: white;
+}
+@keyframes gradientShift {
+  0% { background-position: 0% 50% }
+  50% { background-position: 100% 50% }
+  100% { background-position: 0% 50% }
+}
