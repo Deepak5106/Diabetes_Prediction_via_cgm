@@ -50,7 +50,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex bg-[color:var(--bg)] transition-colors duration-300">
-      <SignedIn>
+      {/* <SignedIn> */}
       <Sidebar dark={dark} setDark={setDark} />
       <div className="flex-1 p-6 lg:p-10">
         <Header dark={dark} setDark={setDark} />
@@ -80,9 +80,9 @@ export default function App() {
           </Routes>
         </main>
       </div>
-      </SignedIn>
+      {/* </SignedIn> */}
       {/* 🟩 Show sign-in screen if not signed in */}
-      <SignedOut>
+      {/* <SignedOut>
           <div className="flex flex-col items-center justify-center w-full h-screen text-center">
           <h1 className="text-3xl font-bold text-black dark:text-white mb-4">Welcome to CGM Sync</h1>
           <p className="text-gray-500 mb-6">Sign in to continue to your dashboard</p>
@@ -92,7 +92,7 @@ export default function App() {
             </button>
           </SignInButton>
         </div>
-      </SignedOut>
+      </SignedOut> */}
     </div>
   );
 }

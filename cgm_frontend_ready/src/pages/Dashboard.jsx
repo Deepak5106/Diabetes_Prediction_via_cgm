@@ -1,13 +1,14 @@
 import React, { useState } from "react";
 import toast, { Toaster } from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
+import { puter } from "@heyputer/puter.js";
 
 // --- HIGHLIGHT: A new component for the "Add Event" modal ---
 // This entire component is new. It manages the form for adding an event.
+
 const EventModal = ({ isOpen, onClose, onSave }) => {
   const [eventType, setEventType] = useState("Meal");
   const [notes, setNotes] = useState("");
-
   const handleSave = () => {
     if (!notes.trim()) {
       toast.error("Please add some notes for the event.");
@@ -47,6 +48,12 @@ const EventModal = ({ isOpen, onClose, onSave }) => {
 
 
 export default function Dashboard() {
+
+
+  const [llmreport, setllmreport] = useState("");
+
+
+  // let a=true;
   const navigate = useNavigate();
   const [form, setForm] = useState({
     age: "",
@@ -59,6 +66,34 @@ export default function Dashboard() {
     hba1c: "",
     glucose: "",
   });
+
+
+
+
+
+  const [glucoreading, setglucoreading] = useState({
+    fasting: "110",
+    post_breakfast: "",
+    post_lunch: "",
+    night: "",
+    Evening: "",
+  });
+  const [current_condition,setcurrent_condition]=useState("");
+  const [summary,setsummary]=useState("");
+  const [lifestyle_recommendations,setlifestyle_recommendations]=useState("");
+  const [possible_risks,setpossible_risks]=useState("");
+  const [glucoreadingres, setglucoreadingres] = useState({
+    fasting: "110",
+    post_breakfast: "",
+    post_lunch: "",
+    night: "",
+    Evening: "",
+  });
+
+
+
+
+
 
   const [history, setHistory] = useState([]);
   const [prediction, setPrediction] = useState(null);
@@ -190,6 +225,81 @@ export default function Dashboard() {
     toast.success("History exported!");
   };
 
+
+
+
+  const llmanalysis=async()=>{
+    const prompt=`You are an Ai health assistant specializing in interpreting glucose and metabolic health data.
+    You receive readings from a user’s Continuous Glucose Monitor (CGM) along with their personal and clinical profile Based on th glucode readings and with minor importance to other parameters generate suggestions and current helath analysis of the person 
+    Glucose reading:
+    fasting: ${glucoreading.fasting},
+    post_breakfast: ${glucoreading.post_breakfast},
+    post_lunch: ${glucoreading.post_lunch},
+    night: ${glucoreading.night},
+    Evening: ${glucoreading.Evening},
+
+    User Profile:
+    Age: ${form.age}
+    Sex: ${form.sex}
+    Hypertension: ${form.hypertension}
+    Heart Disease: ${form.heart_disease}
+    Smoking History: ${form.smoking_history}
+    Height: ${form.height}
+    Weight: ${form.weight}
+    HbA1c: ${form.hba1c}
+    Glucose: ${form.glucose}
+
+
+    ### Output Format (strict JSON):
+    
+
+  {
+  "current_condition": "Summarize the user’s current glycemic and metabolic state (e.g., stable, prediabetic, high variability, nighttime hypoglycemia risk).",
+  
+  "feedback": {
+    "summary": "A concise explanation of what the readings suggest about the user's glucose control and patterns.",
+    "lifestyle_recommendations": [
+      "Provide 3–5 practical, evidence-based lifestyle changes — focus on meal timing, activity, sleep, hydration, and stress.",
+      "Avoid medical jargon — keep suggestions actionable and easy to follow."
+    ],
+    "possible_risks": [
+      "Mention any potential risks if the current pattern continues (e.g., risk of insulin resistance, cardiovascular strain, etc.)"
+    ],
+    "glucose_pattern_analysis": {
+      "fasting_comment": "Interpret fasting reading — normal, low, or high.",
+      "post_breakfast_comment": "Interpret post-breakfast spike or stability.",
+      "post_lunch_comment": "Interpret post-lunch trend.",
+      "evening_comment": "Comment on evening glucose stability.",
+      "night_comment": "Comment on overnight or nighttime trend."
+    }
+  }  
+}`;
+try {
+  let llmresponse="";
+    if(glucoreading.fasting){
+      llmresponse = await puter.ai.chat(prompt);
+    }
+    // try to safely parse JSON
+    if(llmresponse)
+      {const parsed = JSON.parse(llmresponse);
+        setllmreport(parsed);
+    console.log(parsed);
+    setsummary(parsed.feedback.summary);
+    setglucoreadingres(parsed.feedback.glucose_pattern_analysis);
+    setpossible_risks(parsed.feedback.possible_risks);
+    setcurrent_condition(parsed.current_condition);
+    setlifestyle_recommendations(parsed.feedback.lifestyle_recommendations);
+    // setsummary(parsed.summary);
+    console.log(parsed.current_condition);
+  }
+    // setAnalysis(parsed);
+
+  } catch (error) {
+    console.error("Failed to parse LLM response:", error);
+  }
+
+  }
+
     // --- HIGHLIGHT: Add a function to handle saving a new event from the modal ---
   const handleAddEvent = (eventData) => {
     const newEventEntry = {
@@ -204,7 +314,9 @@ export default function Dashboard() {
   };
 
 
+
   return (
+    <>
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-950 dark:to-gray-900 text-gray-900 dark:text-gray-100 transition-all p-6 lg:p-10">
       {/* --- HIGHLIGHT: The Toaster and new EventModal are rendered here --- */}
       <Toaster position="top-center" reverseOrder={false} />
@@ -405,10 +517,71 @@ export default function Dashboard() {
               onClick={handleExportCSV}>
                 Export CSV
               </button>
+
+
+
+
+              <button className="w-full p-3 rounded-xl border border-gray-300 dark:border-gray-600 hover:bg-accent/10 shadow transition text-gray-800 dark:text-gray-200"
+              onClick={llmanalysis}>  
+              LLm response
+              </button>
+
+
+
+
             </div>
           </section>
         </div>
       </div>
     </div>
+
+
+    {llmreport ? (
+  <div className="max-w-2xl mx-auto my-10 p-6 bg-white dark:bg-gray-900 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700">
+    <h2 className="text-2xl font-semibold text-center text-gray-800 dark:text-gray-100 mb-6">
+      Glucose Health Report
+    </h2>
+
+    <div className="space-y-4 text-gray-700 dark:text-gray-300">
+      <p><span className="font-medium">Current Condition:</span> {llmreport.current_condition}</p>
+      <p><span className="font-medium">Summary:</span> {llmreport.feedback?.summary}</p>
+
+      <div>
+        <h3 className="font-semibold mt-4 mb-2">Lifestyle Recommendations:</h3>
+        <ul className="list-disc ml-6 space-y-1">
+          {llmreport.feedback?.lifestyle_recommendations?.map((tip, i) => (
+            <li key={i}>{tip}</li>
+          ))}
+        </ul>
+      </div>
+
+      <div>
+        <h3 className="font-semibold mt-4 mb-2">Possible Risks:</h3>
+        <ul className="list-disc ml-6 space-y-1 text-red-500">
+          {llmreport.feedback?.possible_risks?.map((risk, i) => (
+            <li key={i}>{risk}</li>
+          ))}
+        </ul>
+      </div>
+
+      <div>
+        <h3 className="font-semibold mt-4 mb-2">Glucose Pattern Analysis:</h3>
+        <ul className="list-disc ml-6 space-y-1">
+          <li><strong>Fasting:</strong> {llmreport.feedback?.glucose_pattern_analysis?.fasting_comment}</li>
+          <li><strong>Post Breakfast:</strong> {llmreport.feedback?.glucose_pattern_analysis?.post_breakfast_comment}</li>
+          <li><strong>Post Lunch:</strong> {llmreport.feedback?.glucose_pattern_analysis?.post_lunch_comment}</li>
+          <li><strong>Evening:</strong> {llmreport.feedback?.glucose_pattern_analysis?.evening_comment}</li>
+          <li><strong>Night:</strong> {llmreport.feedback?.glucose_pattern_analysis?.night_comment}</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+) : (
+  <div className="mx-auto w-fit px-6 py-4 bg-gray-100 dark:bg-gray-800 rounded-xl shadow text-gray-700 dark:text-gray-300 mt-10">
+    No Report Available
+  </div>
+)}
+
+    </>
   );
-};
+}
